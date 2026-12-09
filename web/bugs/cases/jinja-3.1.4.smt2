@@ -12,10 +12,10 @@
     "&" "&amp;") ">" "&gt;") "<" "&lt;") "\u{27}" "&#39;") "\u{22}" "&#34;"))
 (assert (not (str.in_re key (re.++ re.all (re.union (str.to_re " ") (re.range "\u{9}" "\u{d}")
                                                     (str.to_re "/") (str.to_re ">") (str.to_re "=")) re.all))))
-; In HTML, an attribute name ends at a tab, LF, FF, space, "/", "=" or ">".
-; Can the key smuggle in a second attribute, an event handler?
+; In HTML, an attribute name ends at a tab, LF, FF, space, "/", "=" or ">"
+; (a CR is read as LF). Can the escaped key still contain any of them, and so
+; end its attribute name early and start another one?
 (assert (str.in_re (escape key)
-  (re.++ re.all (re.union (str.to_re "\u{9}") (str.to_re "\u{a}") (str.to_re "\u{c}")
-                          (str.to_re " ") (str.to_re "/"))
-         (str.to_re "onmouseover"))))
+  (re.++ re.all (re.union (re.range "\u{9}" "\u{d}") (str.to_re " ")
+                          (str.to_re "/") (str.to_re ">") (str.to_re "=")) re.all)))
 (check-sat)
