@@ -90,7 +90,7 @@ if _attr_key_re.search(key) is not None:
 
 {% include bug-result.html case="jinja-3.1.4" %}
 
-Unsat: the current check, together with the escaping, blocks every key that would inject an attribute. Before release, a query like this one would have found the gap in the first fix.
+Unsat: with the current check and the escaping, the key never contains a character that ends an attribute name, so it cannot start a second attribute. Such a proof is only as good as the HTML rules written into the query: the gap in the first fix shows up only once `/` is on the list of characters that end an attribute name.
 
 ### CPython: blocklist bypass in urllib.parse.urlsplit {#cpython-urlsplit}
 
@@ -135,7 +135,7 @@ for b in _UNSAFE_URL_BYTES_TO_REMOVE:
 
 {% include bug-result.html case="cpython-3.11.4" %}
 
-Unsat: after the fix, Python and the browser agree on the scheme for every string. The proof covers the interplay of `lstrip`, tab and newline removal, `find`, slicing and lower-casing.
+Unsat: after the fix, whenever the browser runs a `javascript:` URL, the blocklist sees the `javascript` scheme too. The proof covers the interplay of `lstrip`, tab and newline removal, `find`, slicing and lower-casing.
 
 ### CPython: SSRF through octal octets in ipaddress {#cpython-ipaddress}
 
@@ -177,7 +177,7 @@ if octet_str != '0' and octet_str[0] == '0':
 
 {% include bug-result.html case="ipaddress-3.9.5" %}
 
-Unsat: Python and the C library now agree on every address that Python accepts. The proof combines regular constraints, string positions and string-to-integer conversion.
+Unsat: Python and the C library now agree on every address that Python accepts. Without a leading zero, the C library reads every octet in decimal too, so the two readings coincide.
 
 ## Part 2: Classic bug patterns {#patterns}
 
@@ -225,11 +225,13 @@ python
 
 ```python
 name = name.replace("..", "")
+if name.startswith("/"):
+    raise ValueError("absolute path")
 ```
 
 {% include bug-result.html case="path-traversal-fixed" %}
 
-Deleting every `..` turns a run of *n* dots into *n* mod 2 dots, so no `..` survives. Z3-Noodler proves this for *all* inputs, not just the ones a test suite happens to try.
+Deleting every `..` turns a run of *n* dots into *n* mod 2 dots, so no `..` survives. That alone is not enough: `os.path.join` drops `UPLOAD_DIR` when the name is absolute, so `/etc/passwd` gets through all three filters unless the code also rejects a leading `/`. With both checks, Z3-Noodler proves that neither `..` nor a leading `/` survives, for *all* inputs, not just the ones a test suite happens to try.
 
 ### Cross-site scripting through tag stripping {#xss}
 

@@ -28,7 +28,6 @@
 ; removes tabs and newlines, and reads the scheme case-insensitively.
 ; Does it run a javascript: URL that the blocklist let through?
 (assert (str.prefixof "javascript:" (str.to_lower (remove_tabs rest))))
-(assert (str.suffixof "alert(1)" url))
 (define-fun scheme () String (scheme_of (remove_tabs rest)))   ; rest = url.lstrip(...)
 (assert (not (= scheme "javascript")))
 (assert (not (= scheme "data")))
