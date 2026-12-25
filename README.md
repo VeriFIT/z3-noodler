@@ -76,6 +76,8 @@ nix fmt                   # Formats the Nix files.
 ```
 Inside the development shell, `just` builds and runs the tests in `build/<mode>/<compiler>`, e.g. `just test release`; run `just help` to list all recipes.
 
+Builds in the development shell go through `ccache`, whose cache is shared by all Git worktrees and `jj` workspaces inside the main checkout. Configure with `-DCMAKE_CXX_COMPILER_LAUNCHER=` to build without it.
+
 ### Step 3: Run Z3-Noodler
 To run Z3-Noodler on an SMT-LIB instance:
 ```shell
